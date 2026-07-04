@@ -1,0 +1,19 @@
+spec:
+  name: clawchief
+  workers:
+    - name: agent
+      git:
+        branch: main
+        repo_clone_url: https://github.com/bdougie/staffchief.git
+      run_command: bash scripts/start-prod.sh
+      instance_count: 1
+      instance_size_slug: basic-xxs
+      envs:
+        - key: CLAW_NAME
+          value: "your-claw-name"
+        - key: CLAW_INGEST_KEY
+          value: "paste-your-ingest-key"
+          type: SECRET
+        - key: ANTHROPIC_API_KEY
+          value: "paste-your-api-key"
+          type: SECRET
