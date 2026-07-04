@@ -1,0 +1,24 @@
+[Unit]
+Description=clawchief — OpenClaw gateway with Gmail and GitHub triage skills
+Documentation=https://github.com/bdougie/clawchief
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/clawchief
+EnvironmentFile=/etc/environment
+# clawtel.env holds CLAW_ID + CLAW_INGEST_KEY, shared with clawtel.service —
+# the claw-journal skill needs them to POST to claw.tech/v1/journal.
+EnvironmentFile=/etc/clawtel.env
+ExecStart=/usr/bin/bash /root/clawchief/scripts/start-prod.sh
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+KillMode=control-group
+StandardOutput=append:/var/log/clawchief.log
+StandardError=append:/var/log/clawchief.log
+
+[Install]
+WantedBy=multi-user.target

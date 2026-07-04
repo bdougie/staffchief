@@ -1,0 +1,23 @@
+# Runtime
+output/*
+!output/.gitkeep
+.tapes/
+.openclaw/
+node_modules/
+
+# Secrets
+.env
+*.env.local
+secrets/
+
+# LinkedIn data export — kept local; shipped to the droplet via `clawchief connections-sync`
+Connections.csv
+
+# Outreach lists name real people — kept local (see outreach/README.md)
+outreach/*.txt
+
+# OS
+.DS_Store
+
+# Claude
+.claude/

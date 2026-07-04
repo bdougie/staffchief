@@ -1,0 +1,25 @@
+[vm]
+cpus = 2
+memory = "4GiB"
+disk = "20GiB"
+timeout = "2h"
+
+[vm.network]
+mode = "nat"
+
+[vm.network.egress]
+allow = [
+  "api.anthropic.com",
+  "gmail.googleapis.com",
+  "api.github.com",
+  "download.tapes.dev",
+  "registry.npmjs.org",
+  "deb.nodesource.com",
+]
+
+[vm.mounts]
+workspace = { host = "./", guest = "/workspace" }
+
+[vm.secrets]
+ANTHROPIC_API_KEY = { from = "env" }
+GH_TOKEN = { from = "env", optional = true }

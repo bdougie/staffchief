@@ -1,0 +1,88 @@
+[
+  {
+    "name": "Gmail triage sweep",
+    "schedule": { "expr": "*/30 8-21 * * *" },
+    "timeout": 900,
+    "payload": {
+      "message": "Run gmail-triage skill. Triage unread inbox per priority map and auto-resolver. Write report to output/INBOX_REPORT.md."
+    }
+  },
+  {
+    "name": "GitHub org triage",
+    "schedule": { "expr": "0 9 * * 1-5" },
+    "timeout": 600,
+    "payload": {
+      "message": "Run github-org-triage skill for papercomputeco. Flag stale PRs, blocked issues, CI failures. Write report to output/ORG_TRIAGE_REPORT.md."
+    }
+  },
+  {
+    "name": "Calendar morning prep",
+    "schedule": { "expr": "7 8 * * 1-5", "tz": "America/Los_Angeles" },
+    "timeout": 600,
+    "delivery": {
+      "mode": "announce",
+      "channel": "slack",
+      "to": "user:YOUR_SLACK_MEMBER_ID"
+    },
+    "payload": {
+      "message": "Run calendar-prep skill. Fetch today's events from the primary calendar, classify against priority-map.md Calendar section, surface linked Drive notes for each meeting, and run deep-prep enrichment (gmail threads + Connections.csv lookup + Granola transcripts) on investor/sales events. Send ONE morning brief to bdougie via clawchief Slack DM. If no meetings today (after applying the skip list), skip the message entirely — no 'nothing today' spam. Read-only: never modify the calendar."
+    }
+  },
+  {
+    "name": "HN scan",
+    "schedule": { "expr": "0 */3 * * *", "tz": "America/Los_Angeles" },
+    "timeout": 300,
+    "delivery": { "mode": "none" },
+    "payload": {
+      "message": "Run hn-research skill. Check HN front page and Show HN for items matching research/hn-watchlist.md. Append findings to research/hn-log.md. No Slack message — file only. If you DO produce any user-visible report of what was logged (conversational response, etc.), every story MUST include a Slack-formatted link: *<https://news.ycombinator.com/item?id=ID|Title>*. Never list HN stories without links."
+    }
+  },
+  {
+    "name": "HN daily digest",
+    "schedule": { "expr": "30 10 * * *", "tz": "America/Los_Angeles" },
+    "timeout": 300,
+    "delivery": {
+      "mode": "announce",
+      "channel": "slack",
+      "to": "user:YOUR_SLACK_MEMBER_ID"
+    },
+    "payload": {
+      "message": "Read research/hn-log.md. Summarize the top 3-5 items from the last 24 hours. Send ONE DM to bdougie via the clawchief slackbot with the digest. Every item MUST be formatted as a Slack link: *<https://news.ycombinator.com/item?id=ID|Title>* (points, comments) — no exceptions, never list a story without its HN link. If nothing notable, skip the message entirely — no 'nothing today' spam."
+    }
+  },
+  {
+    "name": "LinkedIn CSV refresh reminder",
+    "schedule": { "expr": "0 10 * * 1", "tz": "America/Los_Angeles" },
+    "timeout": 60,
+    "delivery": {
+      "mode": "announce",
+      "channel": "slack",
+      "to": "user:YOUR_SLACK_MEMBER_ID"
+    },
+    "payload": {
+      "message": "Send a short Slack DM to bdougie reminding him to re-export Connections.csv from LinkedIn (Settings → Data privacy → Get a copy of your data → Connections), drop it into the staffchief repo root, and run `clawchief connections-sync` from the laptop. The LinkedIn followups digest runs in 1 hour at 11:00 AM PT. Only nag if /root/clawchief/Connections.csv mtime is older than 7 days — otherwise stay silent. Keep it one line, no emoji overload."
+    }
+  },
+  {
+    "name": "LinkedIn followups weekly",
+    "schedule": { "expr": "0 11 * * 1", "tz": "America/Los_Angeles" },
+    "timeout": 300,
+    "delivery": {
+      "mode": "announce",
+      "channel": "slack",
+      "to": "user:YOUR_SLACK_MEMBER_ID"
+    },
+    "payload": {
+      "message": "Run linkedin-followups skill. Read /root/clawchief/Connections.csv for new connections from the last 7 days, excluding any LinkedIn URL listed in /root/clawchief/outreach/*.txt. Rank by signal strength (founders, CTOs, ecosystem companies). Check CSV freshness (mtime on /root/clawchief/Connections.csv) — if older than 7 days, include a one-line note that bdougie should re-export from LinkedIn. Send ONE DM digest to bdougie via clawchief slackbot in Slack mrkdwn format, 4-8 entries max. Skip entirely if no notable connections."
+    }
+  },
+  {
+    "name": "Activity journal",
+    "schedule": { "expr": "23 10,15,20 * * *", "tz": "America/Los_Angeles" },
+    "timeout": 300,
+    "delivery": { "mode": "none" },
+    "payload": {
+      "message": "Run the claw-journal skill. Summarize clawchief's most recent activity by reading the latest reports in output/ (INBOX_REPORT.md, ORG_TRIAGE_REPORT.md) and research/hn-log.md. Produce ONE sanitized, intriguing-but-vague line per the skill's sanitizer + summarizer rules, then POST it via skills/claw-journal/post-journal.sh run from the repo root /root/clawchief. If the sanitized line is empty or nothing new happened since the last entry, skip the POST — no empty or duplicate entries."
+    }
+  }
+]
